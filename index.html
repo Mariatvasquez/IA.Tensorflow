@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TensorFlow: Informe Detallado</title>
+    <style>
+        /* Tipografía y Base */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa; /* Gris muy claro */
+            color: #212529; /* Casi negro */
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px; /* Ancho un poco mayor */
+            margin: 0 auto;
+            padding: 0 1.5rem; /* Padding en los bordes */
+        }
+        
+        /* Encabezado */
+        .header-bg {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #10b981; /* Borde de color primario */
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 400;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .title {
+            text-align: center;
+            font-size: 3.5rem; 
+            font-weight: 800; /* Extra bold */
+            color: #0d9488; /* Verde/Teal más profundo */
+            margin-top: 0;
+            line-height: 1.1;
+        }
+
+        /* Contenido del Informe */
+        .content-section {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+            margin-bottom: 2rem;
+        }
+        h2 {
+            font-size: 2rem; 
+            font-weight: 700; 
+            color: #212529;
+            border-bottom: 3px solid #e9ecef; /* Separador sutil */
+            padding-bottom: 0.75rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        h3 {
+            font-size: 1.6rem; 
+            font-weight: 600;
+            color: #495057;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #10b981;
+            padding-left: 10px;
+        }
+        p {
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+        ul, ol {
+            padding-left: 1.8rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Bloques de Código */
+        pre {
+            background-color: #2c3e50; /* Azul oscuro elegante */
+            color: #ecf0f1; 
+            padding: 1.2rem;
+            border-radius: 6px; 
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            margin: 1.5rem 0;
+            font-size: 0.9rem; 
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background-color: #e9ecef; 
+            padding: 3px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #c0392b; /* Color rojo sutil para variables/funciones */
+        }
+        pre code {
+            background-color: transparent;
+            color: #ecf0f1;
+            padding: 0;
+        }
+        
+        /* Layout de Contenido Principal (Escritorio) */
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr; /* Índice de ancho fijo, contenido fluido */
+            gap: 3rem;
+        }
+
+        /* Información del Estudiante */
+        .student-info {
+            background-color: #e6fffa; /* Verde/Azul muy claro */
+            border: 1px solid #45b39d; 
+            padding: 1.2rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+        .student-info p {
+            margin: 0.3rem 0;
+            font-weight: 500;
+            text-align: left; /* Asegurar que no se justifique */
+        }
+
+        /* Índice Dinámico (TOC) */
+        .sidebar {
+            position: sticky; /* Hacemos el índice fijo al hacer scroll */
+            top: 2rem; /* Distancia desde la parte superior de la ventana */
+            height: fit-content;
+        }
+        .index-toc {
+            background-color: #ffffff; 
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .index-toc h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0d9488;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .index-toc ul {
+            list-style-type: none;
+            padding-left: 0;
+            font-size: 0.9rem;
+        }
+        .index-toc li {
+            margin-bottom: 0.3rem;
+        }
+        .index-toc a {
+            color: #4a4e69; 
+            text-decoration: none;
+            transition: color 0.2s, padding-left 0.2s;
+            display: block;
+            padding: 3px 0;
+            border-radius: 3px;
+        }
+        .index-toc a:hover {
+            color: #0d9488;
+            padding-left: 5px;
+            background-color: #f0fdf4;
+        }
+        /* Nivel de subsección */
+        .index-toc ul ul a {
+            padding-left: 15px; /* Más sangría */
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        /* Media Queries para Responsividad (Móviles y Tabletas) */
+        @media (max-width: 992px) { /* Tablet grande */
+            .main-content-grid {
+                grid-template-columns: 1fr; /* Se apila todo en una columna */
+                gap: 1.5rem;
+            }
+            .sidebar {
+                position: static; /* Quitar sticky en móvil */
+                top: auto;
+            }
+            .header-bg {
+                padding: 1rem 0;
+            }
+            .title {
+                font-size: 2.5rem;
+            }
+            h2 {
+                font-size: 1.75rem;
+                margin-top: 1.5rem;
+            }
+            .content-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-bg">
+    <div class="container">
+        <p class="subtitle">Inteligencia Artificial</p>
+        <h1 class="title">TensorFlow</h1>
+    </div>
+</div>
+
+<div class="container main-content-grid">
+
+    <div class="sidebar">
+        <div class="student-info">
+            <p style="font-weight: 700; color: #059669; border-bottom: 1px solid #45b39d; padding-bottom: 5px; margin-bottom: 10px;">Información del Estudiante</p>
+            <p><strong>Nombre:</strong> Maria Vasquez</p>
+            <p><strong>Cédula de Identidad:</strong> CI. 30741772</p>
+        </div>
+
+        <div class="index-toc" id="toc-container">
+            <h4>Tabla de Contenido</h4>
+            <ul id="toc-list">
+                </ul>
+        </div>
+    </div>
+    
+    <div class="content-section" id="content">
+
+        <h2 id="origen-historia">🧠 Origen e Historia 🕰️</h2>
+
+        <p>La génesis de **TensorFlow** se remonta a la necesidad de Google de escalar sus capacidades de aprendizaje automático. Los sistemas anteriores, si bien funcionales, se volvían cada vez más difíciles de manejar y optimizar para la creciente demanda de modelos a gran escala, especialmente en áreas como el reconocimiento de voz, la traducción automática y la búsqueda.</p>
+
+        <p>El desarrollo interno, conocido como **DistBelief**, fue la primera respuesta. DistBelief operaba sobre la infraestructura de Google y demostró ser clave para los avances iniciales del equipo de Google Brain, permitiendo el entrenamiento de redes neuronales profundas con miles de millones de parámetros distribuidas en miles de <em>cores</em> de CPU. Sin embargo, DistBelief presentaba limitaciones significativas: no era fácil de usar, no estaba diseñado para aceleradores de <em>hardware</em> modernos (como las GPU), y su código base estaba íntimamente ligado a la infraestructura propietaria de Google, lo que impedía su liberación como <em>software</em> de código abierto.</p>
+
+        <p>La decisión estratégica de **migrar de DistBelief a TensorFlow** en 2015 fue motivada por el deseo de crear un <em>framework</em> más flexible, portable y, crucialmente, **de código abierto**. Esta apertura no solo fomentó la investigación global, sino que también creó un estándar para la implementación de ML que Google podía dirigir.</p>
+
+        <h3 id="cronologia-expandida">Cronología clave expandida:</h3>
+        <ul>
+            <li><strong>2011: DistBelief</strong> es funcional, impulsando hitos como la identificación de gatos en videos de YouTube sin supervisión.</li>
+            <li><strong>Noviembre 2015: TensorFlow 0.1</strong> es lanzado bajo la licencia **Apache 2.0**. La elección de esta licencia (permisiva) impulsó su adopción por parte de empresas y la academia.</li>
+            <li><strong>2016:</strong> Se presenta **TensorFlow 1.0**. Marca un punto de inflexión con la promesa de una **API Python estable**, facilitando la transición del <em>framework</em> de la investigación interna a una herramienta lista para la producción. Esta versión se centró en el modelo de **grafos estáticos**.</li>
+            <li><strong>2017:</strong> Google presenta las **TPU (Tensor Processing Units)**, aceleradores de <em>hardware</em> diseñados a medida para optimizar las cargas de trabajo de TensorFlow, reforzando la ventaja de rendimiento del <em>framework</em> en la infraestructura de Google Cloud.</li>
+            <li><strong>2019:</strong> El lanzamiento de **TensorFlow 2.0** revoluciona el <em>framework</em>. El cambio principal es la adopción del **diseño <em>eager execution</em> por defecto**, acercando la sintaxis y el flujo de trabajo a la experiencia interactiva de Python y haciéndolo mucho más amigable para nuevos usuarios. Además, **Keras se convierte en la API oficial de alto nivel**.</li>
+            <li><strong>Actualidad:</strong> El desarrollo se enfoca en la madurez de su ecosistema de producción (<em>TFX</em>), el despliegue en el <em>edge</em> (<em>TensorFlow Lite</em>), y la simplificación de la abstracción del <em>hardware</em> (<em>tf.function</em> y la compatibilidad con TPU).</li>
+        </ul>
+
+        <hr>
+
+        <h2 id="propiedad-gobernanza">🏛️ Propiedad y Gobernanza</h2>
+        
+        <p>Aunque **Google LLC (Alphabet Inc.)** es el creador, mantenedor principal y motor de desarrollo de TensorFlow, su estatus como proyecto de **código abierto (Apache License 2.0)** define su gobernanza.</p>
+
+        <h3 id="funcion-google-comunidad">La Función de Google y la Comunidad</h3>
+        <p>Google ejerce su liderazgo a través del **equipo de Google Brain/DeepMind** y la provisión de infraestructura y recursos (como el <em>TensorFlow Model Garden</em> y el <em>TensorFlow Hub</em>). La licencia Apache 2.0 es fundamental, ya que permite a cualquier usuario **modificar, usar y redistribuir el código** con mínimas restricciones, lo que fomenta la contribución de gigantes tecnológicos rivales y la academia.</p>
+
+        <p>El desarrollo se gestiona a través de **GitHub**, donde la comunidad contribuye con <em>Pull Requests</em> (PRs), reportes de <em>bugs</em>, y discusiones. La **TensorFlow Steering Committee** (Comité Directivo), compuesto por ingenieros de Google y contribuyentes externos de alto nivel, es quien toma las decisiones finales sobre la hoja de ruta y la aceptación de grandes cambios en el núcleo del <em>framework</em>. Este modelo busca un equilibrio entre la dirección estratégica de Google y las necesidades de la comunidad global de ML.</p>
+
+        <hr>
+        
+        <h2 id="caracteristicas-arquitectura">🏗️ Características Principales y Arquitectura</h2>
+
+        <p>TensorFlow se distingue por su arquitectura basada en **grafos de flujo de datos**. Esta estructura es crucial para la eficiencia y portabilidad en la Inteligencia Artificial.</p>
+
+        <h3 id="grafos-flujo-datos">El Grafos de Flujo de Datos</h3>
+        <p>Un **grafo de flujo de datos** es un modelo computacional donde la operación se define como una red de nodos y aristas:</p>
+        <ul>
+            <li><strong>Nodos (Nodes):</strong> Representan operaciones matemáticas. Pueden ser simples (<em>suma</em>, <em>multiplicación</em>) o complejas (<em>convolución</em>, <em>activación ReLU</em>).</li>
+            <li><strong>Aristas (Edges):</strong> Representan los **tensores** que fluyen entre las operaciones.</li>
+        </ul>
+        <p>El gran beneficio de los grafos es la **optimización estática** y la **ejecución distribuida**:</p>
+        <ol>
+            <li><strong>Optimización:</strong> Una vez definido el grafo, TensorFlow puede optimizarlo globalmente (eliminación de operaciones redundantes, fusión de nodos) **antes de la ejecución**.</li>
+            <li><strong>Portabilidad:</strong> El grafo es un formato serializable, permitiendo que un modelo entrenado en Python/Linux pueda ser desplegado en C++/Android/Web sin la necesidad de tener instaladas todas las dependencias del entorno de entrenamiento.</li>
+        </ol>
+
+        <h3 id="eager-execution">Transición de Grafos Estáticos a <em>Eager Execution</em></h3>
+        <p>La versión **TensorFlow 1.x** utilizaba un enfoque de **grafo estático**: primero se construía todo el grafo, y luego se ejecutaba. **TensorFlow 2.x** migró al modelo **Eager Execution** por defecto, donde las operaciones se ejecutan inmediatamente, mejorando la experiencia de usuario y la depuración. Para retener la eficiencia del grafo, TF 2.x introdujo la función `tf.function`, que compila las funciones de Python en **grafos AutoGraph** bajo demanda.</p>
+
+        <h4>Ejemplo de Código: Eager Execution y tf.function</h4>
+        <p>El siguiente código muestra cómo `tf.function` compila código Python normal en un grafo optimizado para la IA:</p>
+        <pre><code>
+import tensorflow as tf
+
+# Eager execution: se ejecuta línea por línea
+a = tf.constant(5)
+b = tf.constant(3)
+c = a + b 
+print(f"Resultado Eager: {c.numpy()}") 
+
+# tf.function: compila el código en un grafo
+@tf.function
+def sum_and_square(x, y):
+  return (x + y) ** 2
+
+# La primera llamada compila el grafo, las siguientes lo ejecutan rápidamente
+resultado_graph = sum_and_square(a, b)
+print(f"Resultado tf.function: {resultado_graph.numpy()}")
+        </code></pre>
+        <p><strong>Explicación:</strong> La función `sum_and_square` es compilada en un grafo. Esto significa que TensorFlow no solo sabe que tiene que hacer una suma y luego elevar al cuadrado, sino que puede optimizar toda esa secuencia de operaciones en el *hardware* de forma eficiente, crucial para el entrenamiento de redes neuronales profundas.</p>
+
+        <h3 id="componentes-clave">Componentes Clave expandidos:</h3>
+        <ol>
+            <li>**Keras:** Es la API estándar de TensorFlow. Permite definir modelos con una sintaxis concisa y modular. En IA, su función es la de una "interfaz de usuario" de alto nivel para el *framework*, facilitando la implementación de modelos complejos como las Redes Convolucionales (CNN) o Recurrentes (RNN).</li>
+            <li>**TensorFlow Lite (TFLite):** Es una solución optimizada para la **inferencia (*deployment*) en dispositivos *edge* (móviles, IoT)**. Utiliza un formato de modelo (`.tflite`) altamente comprimido y optimizado. Su motor de ejecución minimiza la latencia y maximiza la eficiencia energética, permitiendo ejecutar IA en tiempo real en un teléfono o microcontrolador.</li>
+            <li>**TensorFlow.js:** Permite la **ejecución de modelos de ML directamente en navegadores web**. Esto es crucial para la **privacidad** y para la creación de experiencias de usuario ricas, sin depender de servidores remotos.</li>
+            <li>**TensorFlow Extended (TFX):** Es la plataforma de Google para **MLops** (Machine Learning Operations). TFX provee un conjunto de librerías para construir *pipelines* de ML robustos, desde la validación y transformación de datos hasta el entrenamiento, el *serving* y el monitoreo.</li>
+        </ol>
+
+        <hr>
+
+        <h2 id="tfds">📦 TensorFlow Datasets (TFDS)</h2>
+
+        <p>**TFDS** aborda un problema persistente en la investigación de ML: la inconsistencia en los formatos de *datasets*. Al proporcionar colecciones de datos pre-descargados, pre-limpiados y estandarizados, TFDS permite a los investigadores y desarrolladores enfocarse inmediatamente en la modelización de la IA.</p>
+
+        <h3 id="caracteristicas-tfds">Profundización en las Características de TFDS:</h3>
+        <ul>
+            <li>**API Estandarizada:** El método `tfds.load()` maneja automáticamente la descarga, extracción y preprocesamiento a un formato interno optimizado (**tf.Example**) y lo expone como un objeto **`tf.data.Dataset`**.</li>
+            <li>**`tf.data.Dataset`:** Esta es la API de bajo nivel de TensorFlow para construir *pipelines* de entrada de datos eficientes. Permite operaciones de alto rendimiento como **`prefetch`** y **`cache`**, minimizando el *bottleneck* de entrada de datos.</li>
+            <li>**Determinismo y Reproducibilidad:** Al estandarizar el proceso de preparación de datos, TFDS ayuda a garantizar que los experimentos sean reproducibles a través de diferentes entornos y <em>frameworks</em>.</li>
+        </ul>
+
+        <h4>Ejemplo de Código: Uso Básico de TFDS en IA</h4>
+        <p>Este ejemplo muestra cómo se usa TFDS para cargar el popular dataset MNIST y prepararlo para el entrenamiento de un modelo de clasificación:</p>
+        <pre><code>
+import tensorflow_datasets as tfds
+import tensorflow as tf
+
+# Cargar dataset de MNIST y dividirlo
+(ds_train, ds_test), ds_info = tfds.load(
+    'mnist',
+    split=['train', 'test'],
+    shuffle_files=True,
+    as_supervised=True, 
+    with_info=True,
+)
+
+# Función de preprocesamiento para escalar imágenes de 0-255 a 0-1
+def normalize_img(image, label):
+    return tf.cast(image, tf.float32) / 255.0, label
+
+# Aplicar el pipeline tf.data
+ds_train = ds_train.map(normalize_img, num_parallel_calls=tf.data.AUTOTUNE)
+ds_train = ds_train.cache()
+ds_train = ds_train.shuffle(ds_info.splits['train'].num_examples)
+ds_train = ds_train.batch(128) 
+ds_train = ds_train.prefetch(tf.data.AUTOTUNE) 
+        </code></pre>
+        <p><strong>Explicación:</strong> Las operaciones `map`, `shuffle`, `batch` y `prefetch` se encadenan de forma eficiente para garantizar que la GPU/TPU nunca espere por datos, un aspecto crítico para maximizar la velocidad de entrenamiento en modelos de IA modernos.</p>
+
+        <hr>
+
+        <h2 id="competidores">⚔️ Competidores y Alternativas</h2>
+
+        <p>El panorama del ML es altamente competitivo, con TensorFlow compartiendo espacio con otras plataformas potentes. La elección del <em>framework</em> tiene un impacto directo en la facilidad de investigación y la eficiencia de producción en un proyecto de IA.</p>
+
+        <ol>
+            <li><strong>PyTorch (Facebook/Meta):</strong> Es el principal competidor, dominante en el ámbito de la **investigación** y la academia. Su principal ventaja es su filosofía **"Pythonic"** y la adopción nativa de <em>eager execution</em>, lo que facilita la depuración y la experimentación rápida.</li>
+            <li><strong>JAX (Google):</strong> Más que un competidor, es una tecnología complementaria. JAX permite la **programación de funciones con auto-diferenciación** y, a través de la librería **XLA**, compila código para un rendimiento sin precedentes en TPU/GPU.</li>
+        </ol>
+        <p>La elección entre TensorFlow y sus alternativas a menudo se reduce a **producción vs. investigación**. TensorFlow, con TFX y TF Lite, históricamente ha sido la elección más robusta para el despliegue a escala.</p>
+
+        <hr>
+
+        <h2 id="aplicaciones">🌐 Aplicaciones y Casos de Uso Profundos</h2>
+
+        <p>La arquitectura de TensorFlow ha facilitado su adopción en tareas de alta demanda computacional en IA:</p>
+
+        <ul>
+            <li><strong>Computer Vision (Visión por Computadora):</strong> Se usa para arquitecturas complejas como **ResNet, Inception y EfficientNet**. En la industria, impulsa los sistemas de **detección de fraudes bancarios**, **inspección de calidad** en líneas de manufactura, y **conducción autónoma**.</li>
+            <li><strong>Procesamiento de Lenguaje Natural (NLP):</strong> TensorFlow y Keras son la base de los <em>transformers</em> iniciales como **BERT**. Las empresas lo usan para **análisis de sentimientos**, **traducción multilingüe** y creación de *chatbots* complejos.</li>
+            <li><strong>Sistemas de Recomendación:</strong> Utilizan modelos entrenados con TensorFlow para manejar **millones de interacciones por segundo**, filtrando y clasificando elementos para ofrecer sugerencias personalizadas a sus usuarios.</li>
+        </ul>
+
+        <h3 id="ejemplo-vision-kears">Ejemplo de Código: Definición Rápida de un Modelo de Visión con Keras</h3>
+        <p>La simplicidad de Keras permite definir arquitecturas complejas con pocas líneas. Aquí se define un modelo de CNN simple para clasificar imágenes:</p>
+        <pre><code>
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# 1. Definición del Modelo (API Secuencial)
+model = keras.Sequential([
+    # Capa de Convolución
+    layers.Conv2D(32, (3, 3), activation='relu', input_shape=(28, 28, 1)),
+    layers.MaxPooling2D((2, 2)), 
+    
+    # Otra capa Conv y Max Pooling
+    layers.Conv2D(64, (3, 3), activation='relu'),
+    layers.MaxPooling2D((2, 2)),
+
+    # Aplanar y Capas Densas (Clasificación final)
+    layers.Flatten(),
+    layers.Dense(10, activation='softmax') 
+])
+
+# 2. Compilación del Modelo
+model.compile(optimizer='adam',
+              loss=keras.losses.SparseCategoricalCrossentropy(),
+              metrics=['accuracy'])
+
+# Imprimir resumen de la arquitectura
+model.summary()
+        </code></pre>
+        <p><strong>Explicación:</strong> Keras permite construir la arquitectura CNN declarativamente. La función `model.summary()` muestra los tensores y parámetros de cada capa, esencial para entender el tamaño y la complejidad del modelo de IA que se está construyendo.</p>
+
+        <hr>
+
+        <h2 id="ventajas-desventajas">⚖️ Ventajas y Desventajas Detalladas</h2>
+
+        <h3 id="ventajas">Ventajas:</h3>
+        <ul>
+            <li><strong>Ecosistema Maduro para Producción (MLops):</strong> El conjunto de herramientas **TFX** permite un <em>workflow</em> **continuo** que incluye **Continuous Integration (CI)**, **Continuous Delivery (CD)** y **Continuous Training (CT)**.</li>
+            <li><strong>Abstracción de <em>Hardware</em> (TPU/Multi-GPU):</strong> El API `tf.distribute.Strategy` facilita el entrenamiento distribuido escalable con cambios mínimos.</li>
+            <li><strong>Portabilidad <em>Edge</em>:</strong> **TFLite** y **TensorFlow.js** ofrecen las mejores soluciones para desplegar modelos en la web y dispositivos móviles.</li>
+        </ul>
+
+        <h3 id="desventajas">Desventajas:</h3>
+        <ul>
+            <li><strong>Curva de Aprendizaje:</strong> Aunque TF 2.0 ha simplificado el uso con *eager execution*, las partes de bajo nivel y la transición de 1.x a 2.x han requerido un esfuerzo significativo de la comunidad.</li>
+            <li><strong>Tamaño y Complejidad:</strong> La instalación base es grande debido a su amplio ecosistema de componentes (TFX, TFLite, etc.) y dependencias.</li>
+        </ul>
+
+        <hr>
+
+        <h2 id="estado-futuro">🚀 Estado Actual y Futuro</h2>
+
+        <p>El futuro de TensorFlow está intrínsecamente ligado al concepto de **MLops** y la **computación ubicua** en el área de la Inteligencia Artificial.</p>
+
+        <p>El enfoque se mantiene en:</p>
+        <ul>
+            <li><strong>Integración de TFX:</strong> Convertir TFX en el estándar de la industria para <em>pipelines</em> de ML de extremo a extremo.</li>
+            <li><strong>Rendimiento <em>Hardware</em>:</strong> Continuar la optimización con XLA y el soporte para *hardware* específico.</li>
+            <li><strong>Aprendizaje Federado (Federated Learning):</strong> **TensorFlow Federated (TFF)** permite entrenar modelos en grandes cantidades de dispositivos descentralizados **sin mover los datos brutos fuera de los dispositivos**, vital para aplicaciones que requieren privacidad.</li>
+        </ul>
+        
+        <p>En resumen, TensorFlow ha evolucionado de un <em>framework</em> de investigación interno a una **plataforma de ecosistema ML completa**, diseñada para llevar los modelos desde la experimentación hasta el despliegue a escala y con alta disponibilidad en casi cualquier dispositivo.</p>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const content = document.getElementById('content');
+        const tocList = document.getElementById('toc-list');
+        const headings = content.querySelectorAll('h2, h3');
+
+        headings.forEach(heading => {
+            const level = parseInt(heading.tagName.substring(1));
+            const text = heading.textContent;
+            const id = heading.id;
+
+            if (id) {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = '#' + id;
+                a.textContent = text;
+                
+                // Aplicar sangría basada en el nivel (h2 vs h3)
+                if (level === 2) {
+                    a.style.fontWeight = 'bold';
+                    a.style.paddingLeft = '0px';
+                } else if (level === 3) {
+                    a.style.paddingLeft = '15px';
+                    a.style.fontSize = '0.85rem';
+                    a.style.fontWeight = 'normal';
+                }
+
+                li.appendChild(a);
+                tocList.appendChild(li);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
